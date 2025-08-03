@@ -1,0 +1,2865 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مونتاج الصور المتقدم | أداة تحرير الصور الاحترافية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: 280px 1fr 250px;
+            gap: 15px;
+            min-height: 100vh;
+        }
+        
+        .header {
+            grid-column: 1 / -1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            color: #333;
+            padding: 15px 25px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: pulse 2s infinite;
+}
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .logo h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    background-clip: text; /* دعم للمتصفحات الحديثة */
+    -webkit-text-fill-color: transparent;
+    color: transparent; /* نسخة احتياطية */
+}
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .sidebar, .properties-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #764ba2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(118, 75, 162, 0.1);
+        }
+        
+        .tool-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border: none;
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            color: #555;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tool-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .tool-btn:hover::before {
+            left: 100%;
+        }
+        
+        .tool-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tool-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .adjustment-slider {
+            margin-bottom: 15px;
+        }
+        
+        .adjustment-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .slider {
+    width: 100%;
+    height: 8px;
+    -webkit-appearance: none;
+    -moz-appearance: none; /* دعم لمتصفح فايرفوكس */
+    appearance: none; /* النسخة القياسية */
+    background: linear-gradient(90deg, #e9ecef 0%, #667eea 50%, #764ba2 100%);
+    border-radius: 10px;
+    outline: none;
+    position: relative;
+}
+
+/* ستايلات إضافية لمتصفحات مختلفة */
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #764ba2;
+    cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #764ba2;
+    cursor: pointer;
+}
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .filter-option {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            background: rgba(248, 249, 250, 0.8);
+        }
+        
+        .filter-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .filter-option.active {
+            border-color: #764ba2;
+            box-shadow: 0 8px 25px rgba(118, 75, 162, 0.3);
+        }
+        
+        .filter-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .filter-name {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            color: white;
+            font-size: 0.75rem;
+            text-align: center;
+            padding: 8px 4px 4px;
+            font-weight: 500;
+        }
+        
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(118, 75, 162, 0.1);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .toolbar-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .action-btn:hover::before {
+            left: 100%;
+        }
+        
+        .primary-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .secondary-btn {
+            background: rgba(248, 249, 250, 0.8);
+            color: #555;
+            border: 2px solid rgba(118, 75, 162, 0.2);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+            border: 2px dashed rgba(118, 75, 162, 0.3);
+        }
+        
+        #imageCanvas {
+            max-width: 100%;
+            max-height: 70vh;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            display: none;
+            cursor: crosshair;
+        }
+        
+        .upload-area {
+            text-align: center;
+            padding: 60px 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 15px;
+        }
+        
+        .upload-area:hover {
+            background: rgba(102, 126, 234, 0.05);
+            border-color: #667eea;
+        }
+        
+        .upload-icon {
+    font-size: 5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    background-clip: text; /* دعم للمتصفحات الحديثة */
+    -webkit-text-fill-color: transparent;
+    color: transparent; /* نسخة احتياطية */
+    margin-bottom: 20px;
+    animation: bounce 2s infinite;
+}
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .upload-text {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .upload-hint {
+            font-size: 1rem;
+            color: #999;
+        }
+        
+        .layers-panel {
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .layers-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .layers-title {
+            font-weight: 600;
+            color: #555;
+            font-size: 1.1rem;
+        }
+        
+        .layer-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .layer-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(-3px);
+        }
+        
+        .layer-item.active {
+            border-color: #764ba2;
+            background: rgba(118, 75, 162, 0.1);
+        }
+        
+        .layer-thumbnail {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            background: #ddd;
+            margin-left: 10px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+        }
+        
+        .layer-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .layer-name {
+            flex: 1;
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .layer-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .layer-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(248, 249, 250, 0.8);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .layer-btn:hover {
+            background: #764ba2;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+            animation: modalFadeIn 0.4s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(118, 75, 162, 0.1);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: #764ba2;
+            font-weight: 700;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-modal:hover {
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff4757;
+            transform: rotate(90deg);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #555;
+            font-size: 1rem;
+        }
+        
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid rgba(118, 75, 162, 0.2);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(248, 249, 250, 0.8);
+        }
+        
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 20px rgba(118, 75, 162, 0.2);
+            background: white;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(118, 75, 162, 0.1);
+        }
+        
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(248, 249, 250, 0.5);
+            border-radius: 12px;
+        }
+        
+        .emoji-item {
+            font-size: 2rem;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        .emoji-item:hover {
+            background: #764ba2;
+            transform: scale(1.2);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .moveable-element {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            border: 2px dashed transparent;
+            transition: border 0.3s ease;
+        }
+        
+        .moveable-element:hover, .moveable-element.selected {
+            border-color: #764ba2;
+        }
+        
+        .delete-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 25px;
+            height: 25px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .moveable-element:hover .delete-btn,
+        .moveable-element.selected .delete-btn {
+            display: flex;
+        }
+        
+        .delete-btn:hover {
+            background: #ff3742;
+            transform: scale(1.1);
+        }
+        
+        .color-picker-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.active {
+            border-color: #764ba2;
+            transform: scale(1.2);
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar, .properties-panel {
+                order: 2;
+            }
+            
+            .main-content {
+                order: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .toolbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .filters-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+            
+            .emoji-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(241, 241, 241, 0.8);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-magic"></i>
+                <h1>مونتاج الصور المتقدم</h1>
+            </div>
+            <div class="user-profile">
+                <div class="user-avatar">م</div>
+                <span>مستخدم محترف</span>
+            </div>
+        </header>
+        
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title"><i class="fas fa-tools"></i> الأدوات الأساسية</h3>
+                <button class="tool-btn active" data-tool="select">
+                    <i class="fas fa-mouse-pointer"></i>
+                    <span>تحديد</span>
+                </button>
+                <button class="tool-btn" data-tool="crop">
+                    <i class="fas fa-crop"></i>
+                    <span>قص</span>
+                </button>
+                <button class="tool-btn" data-tool="rotate">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>تدوير</span>
+                </button>
+                <button class="tool-btn" data-tool="resize">
+                    <i class="fas fa-expand-arrows-alt"></i>
+                    <span>تغيير الحجم</span>
+                </button>
+                <button class="tool-btn" data-tool="flip">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>قلب</span>
+                </button>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3 class="sidebar-title"><i class="fas fa-plus-circle"></i> إضافة عناصر</h3>
+                <button class="tool-btn" data-tool="text">
+                    <i class="fas fa-font"></i>
+                    <span>نص</span>
+                </button>
+                <button class="tool-btn" data-tool="emoji">
+                    <i class="fas fa-smile"></i>
+                    <span>إيموجي</span>
+                </button>
+                <button class="tool-btn" data-tool="shapes">
+                    <i class="fas fa-shapes"></i>
+                    <span>أشكال</span>
+                </button>
+                <button class="tool-btn" data-tool="stickers">
+                    <i class="fas fa-star"></i>
+                    <span>ملصقات</span>
+                </button>
+                <button class="tool-btn" data-tool="draw">
+                    <i class="fas fa-paint-brush"></i>
+                    <span>رسم</span>
+                </button>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3 class="sidebar-title"><i class="fas fa-sliders-h"></i> التعديلات</h3>
+                <div class="adjustment-slider">
+                    <div class="adjustment-label">
+                        <span>السطوع</span>
+                        <span id="brightness-value">0</span>
+                    </div>
+                    <input type="range" class="slider" id="brightness-slider" min="-100" max="100" value="0">
+                </div>
+                <div class="adjustment-slider">
+                    <div class="adjustment-label">
+                        <span>التباين</span>
+                        <span id="contrast-value">0</span>
+                    </div>
+                    <input type="range" class="slider" id="contrast-slider" min="-100" max="100" value="0">
+                </div>
+                <div class="adjustment-slider">
+                    <div class="adjustment-label">
+                        <span>التشبع</span>
+                        <span id="saturation-value">0</span>
+                    </div>
+                    <input type="range" class="slider" id="saturation-slider" min="-100" max="100" value="0">
+                </div>
+                <div class="adjustment-slider">
+                    <div class="adjustment-label">
+                        <span>الحدة</span>
+                        <span id="sharpness-value">0</span>
+                    </div>
+                    <input type="range" class="slider" id="sharpness-slider" min="0" max="100" value="0">
+                </div>
+                <div class="adjustment-slider">
+                    <div class="adjustment-label">
+                        <span>الضبابية</span>
+                        <span id="blur-value">0</span>
+                    </div>
+                    <input type="range" class="slider" id="blur-slider" min="0" max="20" value="0">
+                </div>
+                <div class="adjustment-slider">
+                    <div class="adjustment-label">
+                        <span>الشفافية</span>
+                        <span id="opacity-value">100</span>
+                    </div>
+                    <input type="range" class="slider" id="opacity-slider" min="0" max="100" value="100">
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3 class="sidebar-title"><i class="fas fa-filter"></i> الفلاتر</h3>
+                <div class="filters-grid">
+                    <div class="filter-option active" data-filter="none">
+                        <div class="filter-preview" style="background: linear-gradient(45deg, #f8f9fa, #e9ecef);"></div>
+                        <span class="filter-name">عادي</span>
+                    </div>
+                    <div class="filter-option" data-filter="vintage">
+                        <div class="filter-preview" style="background: linear-gradient(45deg, #d4a574, #c19660);"></div>
+                        <span class="filter-name">قديم</span>
+                    </div>
+                    <div class="filter-option" data-filter="bw">
+                        <div class="filter-preview" style="background: linear-gradient(45deg, #666, #999);"></div>
+                        <span class="filter-name">أبيض وأسود</span>
+                    </div>
+                    <div class="filter-option" data-filter="sepia">
+                        <div class="filter-preview" style="background: linear-gradient(45deg, #704214, #8B4513);"></div>
+                        <span class="filter-name">بني داكن</span>
+                    </div>
+                    <div class="filter-option" data-filter="cool">
+                        <div class="filter-preview" style="background: linear-gradient(45deg, #4a90e2, #357abd);"></div>
+                        <span class="filter-name">بارد</span>
+                    </div>
+                    <div class="filter-option" data-filter="warm">
+                        <div class="filter-preview" style="background: linear-gradient(45deg, #ff8a50, #ff6b35);"></div>
+                        <span class="filter-name">دافئ</span>
+                    </div>
+                    <div class="filter-option" data-filter="dramatic">
+                        <div class="filter-preview" style="background: linear-gradient(45deg, #2c3e50, #34495e);"></div>
+                        <span class="filter-name">درامي</span>
+                    </div>
+                    <div class="filter-option" data-filter="bright">
+                        <div class="filter-preview" style="background: linear-gradient(45deg, #ffeaa7, #fdcb6e);"></div>
+                        <span class="filter-name">مشرق</span>
+                    </div>
+                    <div class="filter-option" data-filter="neon">
+                        <div class="filter-preview" style="background: linear-gradient(45deg, #00b894, #00cec9);"></div>
+                        <span class="filter-name">نيون</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <button class="action-btn primary-btn" id="upload-btn">
+                        <i class="fas fa-upload"></i>
+                        <span>رفع صورة</span>
+                    </button>
+                    <button class="action-btn secondary-btn" id="save-btn" disabled>
+                        <i class="fas fa-download"></i>
+                        <span>حفظ</span>
+                    </button>
+                    <button class="action-btn secondary-btn" id="export-btn" disabled>
+                        <i class="fas fa-file-export"></i>
+                        <span>تصدير</span>
+                    </button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="action-btn secondary-btn" id="undo-btn" disabled>
+                        <i class="fas fa-undo"></i>
+                        <span>تراجع</span>
+                    </button>
+                    <button class="action-btn secondary-btn" id="redo-btn" disabled>
+                        <i class="fas fa-redo"></i>
+                        <span>إعادة</span>
+                    </button>
+                    <button class="action-btn secondary-btn" id="copy-btn" disabled>
+                        <i class="fas fa-copy"></i>
+                        <span>نسخ</span>
+                    </button>
+                    <button class="action-btn secondary-btn" id="paste-btn" disabled>
+                        <i class="fas fa-paste"></i>
+                        <span>لصق</span>
+                    </button>
+                    <button class="action-btn secondary-btn" id="reset-btn" disabled>
+                        <i class="fas fa-refresh"></i>
+                        <span>إعادة تعيين</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="canvas-container" id="canvas-container">
+                <canvas id="imageCanvas"></canvas>
+                <div class="upload-area" id="upload-area">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <p class="upload-text">اسحب وأسقط الصورة هنا أو انقر للاختيار</p>
+                    <p class="upload-hint">JPG, PNG, GIF, WebP بحد أقصى 50MB</p>
+                </div>
+            </div>
+            
+            <div class="layers-panel">
+                <div class="layers-header">
+                    <h4 class="layers-title">الطبقات والعناصر</h4>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="action-btn secondary-btn" id="add-layer-btn">
+                            <i class="fas fa-plus"></i>
+                            <span>طبقة</span>
+                        </button>
+                        <button class="action-btn secondary-btn" id="duplicate-layer-btn" disabled>
+                            <i class="fas fa-clone"></i>
+                            <span>مضاعفة</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="layers-list" id="layers-list">
+                    <!-- الطبقات ستظهر هنا -->
+                </div>
+            </div>
+        </main>
+        
+        <aside class="properties-panel">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title"><i class="fas fa-cog"></i> خصائص العنصر</h3>
+                <div id="element-properties">
+                    <p style="text-align: center; color: #999; padding: 20px;">اختر عنصراً لتحرير خصائصه</p>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3 class="sidebar-title"><i class="fas fa-palette"></i> الألوان</h3>
+                <div class="color-picker-group">
+                    <div class="color-option" style="background: #ff4757;" data-color="#ff4757"></div>
+                    <div class="color-option" style="background: #ff6b35;" data-color="#ff6b35"></div>
+                    <div class="color-option" style="background: #ffa502;" data-color="#ffa502"></div>
+                    <div class="color-option" style="background: #2ed573;" data-color="#2ed573"></div>
+                    <div class="color-option" style="background: #1e90ff;" data-color="#1e90ff"></div>
+                    <div class="color-option" style="background: #764ba2;" data-color="#764ba2"></div>
+                    <div class="color-option" style="background: #667eea;" data-color="#667eea"></div>
+                    <div class="color-option" style="background: #000000;" data-color="#000000"></div>
+                    <div class="color-option" style="background: #ffffff; border: 2px solid #ccc;" data-color="#ffffff"></div>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label class="form-label">لون مخصص:</label>
+                    <input type="color" class="form-input" id="custom-color" value="#764ba2">
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3 class="sidebar-title"><i class="fas fa-info-circle"></i> معلومات الصورة</h3>
+                <div id="image-info">
+                    <p><strong>العرض:</strong> <span id="image-width">-</span>px</p>
+                    <p><strong>الارتفاع:</strong> <span id="image-height">-</span>px</p>
+                    <p><strong>الحجم:</strong> <span id="image-size">-</span></p>
+                    <p><strong>النوع:</strong> <span id="image-type">-</span></p>
+                </div>
+            </div>
+        </aside>
+        
+        <footer class="footer" style="grid-column: 1 / -1; text-align: center; padding: 20px; color: rgba(255,255,255,0.8); font-size: 0.9rem; margin-top: 20px;">
+            <p>© 2024 مونتاج الصور المتقدم | أداة تحرير احترافية متكاملة</p>
+        </footer>
+    </div>
+    
+    <!-- Upload Modal -->
+    <div class="modal" id="upload-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">رفع صورة جديدة</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">اختر مصدر الصورة:</label>
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <button class="action-btn primary-btn" style="flex: 1;" id="upload-computer">
+                            <i class="fas fa-desktop"></i>
+                            <span>من الجهاز</span>
+                        </button>
+                        <button class="action-btn primary-btn" style="flex: 1;" id="upload-url">
+                            <i class="fas fa-link"></i>
+                            <span>رابط الإنترنت</span>
+                        </button>
+                        <button class="action-btn primary-btn" style="flex: 1;" id="upload-camera">
+                            <i class="fas fa-camera"></i>
+                            <span>الكاميرا</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group" id="url-input-group" style="display: none;">
+                    <label class="form-label">رابط الصورة:</label>
+                    <input type="text" class="form-input" id="image-url" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-group" id="file-input-group">
+                    <label class="form-label">اختر ملف الصورة:</label>
+                    <input type="file" class="form-input" id="image-file" accept="image/*" multiple>
+                    <p style="font-size: 0.9rem; color: #666; margin-top: 5px;">يمكنك اختيار عدة صور في نفس الوقت</p>
+                </div>
+                <div class="form-group" id="camera-group" style="display: none;">
+                    <video id="camera-preview" style="width: 100%; max-height: 300px; border-radius: 10px; background: #000;"></video>
+                    <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: center;">
+                        <button class="action-btn primary-btn" id="capture-btn">
+                            <i class="fas fa-camera"></i>
+                            <span>التقاط</span>
+                        </button>
+                        <button class="action-btn secondary-btn" id="stop-camera-btn">
+                            <i class="fas fa-stop"></i>
+                            <span>إيقاف</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn secondary-btn" id="cancel-upload">
+                    <span>إلغاء</span>
+                </button>
+                <button class="action-btn primary-btn" id="confirm-upload" disabled>
+                    <span>رفع</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Text Modal -->
+    <div class="modal" id="text-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة نص</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">النص:</label>
+                    <textarea class="form-textarea" id="text-content" rows="4" placeholder="أدخل النص هنا..."></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">الخط:</label>
+                        <select class="form-select" id="text-font">
+                            <option value="Arial">Arial</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                            <option value="Courier New">Courier New</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Verdana">Verdana</option>
+                            <option value="Impact">Impact</option>
+                            <option value="Comic Sans MS">Comic Sans MS</option>
+                            <option value="Trebuchet MS">Trebuchet MS</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">حجم الخط:</label>
+                        <input type="number" class="form-input" id="text-size" min="8" max="200" value="24">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">لون النص:</label>
+                        <input type="color" class="form-input" id="text-color" value="#000000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">لون الخلفية:</label>
+                        <input type="color" class="form-input" id="text-bg-color" value="#ffffff">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">نمط النص:</label>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" class="action-btn secondary-btn" id="text-bold">
+                            <i class="fas fa-bold"></i>
+                        </button>
+                        <button type="button" class="action-btn secondary-btn" id="text-italic">
+                            <i class="fas fa-italic"></i>
+                        </button>
+                        <button type="button" class="action-btn secondary-btn" id="text-underline">
+                            <i class="fas fa-underline"></i>
+                        </button>
+                        <button type="button" class="action-btn secondary-btn" id="text-shadow">
+                            <i class="fas fa-text-height"></i>
+                            <span>ظل</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">محاذاة النص:</label>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="action-btn secondary-btn" data-align="left">
+                            <i class="fas fa-align-left"></i>
+                        </button>
+                        <button type="button" class="action-btn secondary-btn" data-align="center">
+                            <i class="fas fa-align-center"></i>
+                        </button>
+                        <button type="button" class="action-btn secondary-btn" data-align="right">
+                            <i class="fas fa-align-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn secondary-btn" id="cancel-text">
+                    <span>إلغاء</span>
+                </button>
+                <button class="action-btn primary-btn" id="confirm-text">
+                    <span>إضافة النص</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Emoji Modal -->
+    <div class="modal" id="emoji-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">اختر إيموجي</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">البحث عن إيموجي:</label>
+                    <input type="text" class="form-input" id="emoji-search" placeholder="ابحث عن إيموجي...">
+                </div>
+                <div class="emoji-grid" id="emoji-grid">
+                    <!-- الإيموجي ستظهر هنا -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn secondary-btn" id="cancel-emoji">
+                    <span>إلغاء</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Shapes Modal -->
+    <div class="modal" id="shapes-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة شكل</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">نوع الشكل:</label>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                        <button class="action-btn secondary-btn" data-shape="rectangle">
+                            <i class="fas fa-square"></i>
+                            <span>مربع</span>
+                        </button>
+                        <button class="action-btn secondary-btn" data-shape="circle">
+                            <i class="fas fa-circle"></i>
+                            <span>دائرة</span>
+                        </button>
+                        <button class="action-btn secondary-btn" data-shape="triangle">
+                            <i class="fas fa-play"></i>
+                            <span>مثلث</span>
+                        </button>
+                        <button class="action-btn secondary-btn" data-shape="star">
+                            <i class="fas fa-star"></i>
+                            <span>نجمة</span>
+                        </button>
+                        <button class="action-btn secondary-btn" data-shape="heart">
+                            <i class="fas fa-heart"></i>
+                            <span>قلب</span>
+                        </button>
+                        <button class="action-btn secondary-btn" data-shape="arrow">
+                            <i class="fas fa-arrow-right"></i>
+                            <span>سهم</span>
+                        </button>
+                        <button class="action-btn secondary-btn" data-shape="diamond">
+                            <i class="fas fa-gem"></i>
+                            <span>ماسة</span>
+                        </button>
+                        <button class="action-btn secondary-btn" data-shape="pentagon">
+                            <i class="fas fa-stop"></i>
+                            <span>خماسي</span>
+                        </button>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">لون التعبئة:</label>
+                        <input type="color" class="form-input" id="shape-fill-color" value="#764ba2">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">لون الحدود:</label>
+                        <input type="color" class="form-input" id="shape-stroke-color" value="#000000">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">سمك الحدود:</label>
+                        <input type="number" class="form-input" id="shape-stroke-width" min="0" max="20" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الحجم:</label>
+                        <input type="number" class="form-input" id="shape-size" min="10" max="500" value="100">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn secondary-btn" id="cancel-shape">
+                    <span>إلغاء</span>
+                </button>
+                <button class="action-btn primary-btn" id="confirm-shape">
+                    <span>إضافة الشكل</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Save Modal -->
+    <div class="modal" id="save-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">حفظ الصورة</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">تنسيق الملف:</label>
+                        <select class="form-select" id="save-format">
+                            <option value="png">PNG (أفضل جودة)</option>
+                            <option value="jpeg">JPEG (حجم أصغر)</option>
+                            <option value="webp">WebP (متوازن)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="quality-group">
+                        <label class="form-label">الجودة: <span id="quality-value">90</span>%</label>
+                        <input type="range" class="slider" id="quality-slider" min="10" max="100" value="90">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">اسم الملف:</label>
+                    <input type="text" class="form-input" id="file-name" value="صورة-معدلة">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">حجم الحفظ:</label>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" class="action-btn secondary-btn" data-size="original">الحجم الأصلي</button>
+                        <button type="button" class="action-btn secondary-btn" data-size="large">كبير (1920px)</button>
+                        <button type="button" class="action-btn secondary-btn" data-size="medium">متوسط (1280px)</button>
+                        <button type="button" class="action-btn secondary-btn" data-size="small">صغير (640px)</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn secondary-btn" id="cancel-save">
+                    <span>إلغاء</span>
+                </button>
+                <button class="action-btn primary-btn" id="confirm-save">
+                    <span>حفظ الصورة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let canvas, ctx, uploadArea;
+        let currentImage = null;
+        let history = [];
+        let historyIndex = -1;
+        let activeTool = 'select';
+        let activeFilter = 'none';
+        let selectedElement = null;
+        let elements = [];
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+        let clipboard = null;
+        let cameraStream = null;
+        
+        // Initialize Editor
+        function initEditor() {
+            // Get DOM elements
+            canvas = document.getElementById('imageCanvas');
+            ctx = canvas.getContext('2d');
+            uploadArea = document.getElementById('upload-area');
+            
+            setupEventListeners();
+            populateEmojiGrid();
+            updateUI();
+        }
+        
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Upload area events
+            uploadArea.addEventListener('click', openUploadModal);
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('drop', handleDrop);
+            
+            // Canvas events
+            canvas.addEventListener('mousedown', handleCanvasMouseDown);
+            canvas.addEventListener('mousemove', handleCanvasMouseMove);
+            canvas.addEventListener('mouseup', handleCanvasMouseUp);
+            canvas.addEventListener('dblclick', handleCanvasDoubleClick);
+            
+            // Keyboard events
+            document.addEventListener('keydown', handleKeyDown);
+            
+            // Toolbar buttons
+            document.getElementById('upload-btn').addEventListener('click', openUploadModal);
+            document.getElementById('save-btn').addEventListener('click', openSaveModal);
+            document.getElementById('undo-btn').addEventListener('click', undoAction);
+            document.getElementById('redo-btn').addEventListener('click', redoAction);
+            document.getElementById('copy-btn').addEventListener('click', copyElement);
+            document.getElementById('paste-btn').addEventListener('click', pasteElement);
+            document.getElementById('reset-btn').addEventListener('click', resetImage);
+            
+            // Tool buttons
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.addEventListener('click', () => setActiveTool(btn.dataset.tool));
+            });
+            
+            // Adjustment sliders
+            document.querySelectorAll('.slider').forEach(slider => {
+                slider.addEventListener('input', handleAdjustmentChange);
+            });
+            
+            // Filter options
+            document.querySelectorAll('.filter-option').forEach(filter => {
+                filter.addEventListener('click', () => setActiveFilter(filter.dataset.filter));
+            });
+            
+            // Color picker
+            document.querySelectorAll('.color-option').forEach(colorOption => {
+                colorOption.addEventListener('click', () => {
+                    setActiveColor(colorOption.dataset.color);
+                });
+            });
+            
+            // Modal event listeners
+            setupModalEventListeners();
+        }
+        
+        // Setup Modal Event Listeners
+        function setupModalEventListeners() {
+            // Upload modal
+            const uploadModal = document.getElementById('upload-modal');
+            const uploadComputerBtn = document.getElementById('upload-computer');
+            const uploadUrlBtn = document.getElementById('upload-url');
+            const uploadCameraBtn = document.getElementById('upload-camera');
+            const confirmUploadBtn = document.getElementById('confirm-upload');
+            const cancelUploadBtn = document.getElementById('cancel-upload');
+            
+            uploadComputerBtn.addEventListener('click', () => showUploadOption('file'));
+            uploadUrlBtn.addEventListener('click', () => showUploadOption('url'));
+            uploadCameraBtn.addEventListener('click', () => showUploadOption('camera'));
+            confirmUploadBtn.addEventListener('click', confirmUpload);
+            cancelUploadBtn.addEventListener('click', () => closeModal('upload-modal'));
+            
+            // Text modal
+            document.getElementById('confirm-text').addEventListener('click', addTextElement);
+            document.getElementById('cancel-text').addEventListener('click', () => closeModal('text-modal'));
+            
+            // Emoji modal
+            document.getElementById('cancel-emoji').addEventListener('click', () => closeModal('emoji-modal'));
+            
+            // Shapes modal
+            document.getElementById('confirm-shape').addEventListener('click', addShapeElement);
+            document.getElementById('cancel-shape').addEventListener('click', () => closeModal('shapes-modal'));
+            
+            // Save modal
+            document.getElementById('confirm-save').addEventListener('click', saveImage);
+            document.getElementById('cancel-save').addEventListener('click', () => closeModal('save-modal'));
+            
+            // Close modal buttons
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const modal = e.target.closest('.modal');
+                    closeModal(modal.id);
+                });
+            });
+            
+            // Camera controls
+            document.getElementById('capture-btn').addEventListener('click', captureFromCamera);
+            document.getElementById('stop-camera-btn').addEventListener('click', stopCamera);
+        }
+        
+        // Populate Emoji Grid
+        function populateEmojiGrid() {
+            const emojiGrid = document.getElementById('emoji-grid');
+            const emojis = [
+                '😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰',
+                '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏',
+                '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠',
+                '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥',
+                '😶', '😐', '😑', '😬', '🙄', '😯', '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐',
+                '🥴', '🤢', '🤮', '🤧', '😷', '🤒', '🤕', '🤑', '🤠', '😈', '👿', '👹', '👺', '🤡', '💩', '👻',
+                '💀', '☠️', '👽', '👾', '🤖', '🎃', '😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾',
+                '❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💔', '❣️', '💕', '💞', '💓', '💗', '💖',
+                '💘', '💝', '💟', '♥️', '💌', '💤', '💢', '💣', '💥', '💦', '💨', '💫', '💬', '🗨️', '🗯️', '💭',
+                '🔥', '⭐', '🌟', '✨', '⚡', '☄️', '💥', '🔴', '🟠', '🟡', '🟢', '🔵', '🟣', '⚫', '⚪', '🟤',
+                '🔶', '🔷', '🔸', '🔹', '🔺', '🔻', '💠', '🔘', '🔳', '🔲', '🏁', '🚩', '🎌', '🏴', '🏳️', '🏳️‍🌈',
+                '👋', '🤚', '🖐️', '✋', '🖖', '👌', '🤌', '🤏', '✌️', '🤞', '🤟', '🤘', '🤙', '👈', '👉', '👆',
+                '🖕', '👇', '☝️', '👍', '👎', '👊', '✊', '🤛', '🤜', '👏', '🙌', '👐', '🤲', '🤝', '🙏', '✍️',
+                '💅', '🤳', '💪', '🦾', '🦿', '🦵', '🦶', '👂', '🦻', '👃', '🧠', '🫀', '🫁', '🦷', '🦴', '👀',
+                '👁️', '👅', '👄', '💋', '🩸', '🎭', '🎪', '🎨', '🎬', '🎤', '🎧', '🎼', '🎵', '🎶', '🎹', '🥁',
+                '🎷', '🎺', '🎸', '🪕', '🎻', '🎲', '♠️', '♥️', '♦️', '♣️', '♟️', '🃏', '🀄', '🎴', '🎯', '🎳'
+            ];
+            
+            emojis.forEach(emoji => {
+                const emojiItem = document.createElement('div');
+                emojiItem.className = 'emoji-item';
+                emojiItem.textContent = emoji;
+                emojiItem.addEventListener('click', () => addEmojiElement(emoji));
+                emojiGrid.appendChild(emojiItem);
+            });
+        }
+        
+        // Handle Drag Over
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.style.borderColor = '#667eea';
+            uploadArea.style.background = 'rgba(102, 126, 234, 0.1)';
+        }
+        
+        // Handle Drop
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.style.borderColor = 'rgba(118, 75, 162, 0.3)';
+            uploadArea.style.background = '#f8f9fa';
+            
+            const files = Array.from(e.dataTransfer.files);
+            const imageFiles = files.filter(file => file.type.match('image.*'));
+            
+            if (imageFiles.length > 0) {
+                loadImagesFromFiles(imageFiles);
+            }
+        }
+        
+        // Canvas Event Handlers
+        function handleCanvasMouseDown(e) {
+            if (!canvas.style.display || canvas.style.display === 'none') return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+            
+            // Check if clicking on an element
+            selectedElement = null;
+            for (let i = elements.length - 1; i >= 0; i--) {
+                const element = elements[i];
+                if (isPointInElement(x, y, element)) {
+                    selectedElement = element;
+                    isDragging = true;
+                    dragOffset.x = x - element.x;
+                    dragOffset.y = y - element.y;
+                    updateElementProperties();
+                    break;
+                }
+            }
+            
+            if (!selectedElement && activeTool === 'draw') {
+                startDrawing(x, y);
+            }
+            
+            redrawCanvas();
+        }
+        
+        function handleCanvasMouseMove(e) {
+            if (!isDragging || !selectedElement) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+            
+            selectedElement.x = x - dragOffset.x;
+            selectedElement.y = y - dragOffset.y;
+            
+            redrawCanvas();
+        }
+        
+        function handleCanvasMouseUp(e) {
+            if (isDragging) {
+                saveState();
+                isDragging = false;
+            }
+        }
+        
+        function handleCanvasDoubleClick(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+            
+            // Check if double-clicking on a text element to edit it
+            for (let element of elements) {
+                if (element.type === 'text' && isPointInElement(x, y, element)) {
+                    editTextElement(element);
+                    break;
+                }
+            }
+        }
+        
+        // Handle Keyboard Events
+        function handleKeyDown(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            
+            switch (e.key) {
+                case 'Delete':
+                case 'Backspace':
+                    if (selectedElement) {
+                        deleteElement(selectedElement);
+                        e.preventDefault();
+                    }
+                    break;
+                case 'c':
+                    if (e.ctrlKey || e.metaKey) {
+                        copyElement();
+                        e.preventDefault();
+                    }
+                    break;
+                case 'v':
+                    if (e.ctrlKey || e.metaKey) {
+                        pasteElement();
+                        e.preventDefault();
+                    }
+                    break;
+                case 'z':
+                    if (e.ctrlKey || e.metaKey) {
+                        if (e.shiftKey) {
+                            redoAction();
+                        } else {
+                            undoAction();
+                        }
+                        e.preventDefault();
+                    }
+                    break;
+            }
+        }
+        
+        // Open Modal
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+        
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            
+            // Stop camera if closing upload modal
+            if (modalId === 'upload-modal' && cameraStream) {
+                stopCamera();
+            }
+        }
+        
+        // Upload Modal Functions
+        function openUploadModal() {
+            openModal('upload-modal');
+            showUploadOption('file');
+        }
+        
+        function showUploadOption(option) {
+            const urlGroup = document.getElementById('url-input-group');
+            const fileGroup = document.getElementById('file-input-group');
+            const cameraGroup = document.getElementById('camera-group');
+            const confirmBtn = document.getElementById('confirm-upload');
+            
+            // Hide all groups
+            urlGroup.style.display = 'none';
+            fileGroup.style.display = 'none';
+            cameraGroup.style.display = 'none';
+            
+            // Show selected group
+            switch (option) {
+                case 'url':
+                    urlGroup.style.display = 'block';
+                    confirmBtn.disabled = !document.getElementById('image-url').value.trim();
+                    break;
+                case 'file':
+                    fileGroup.style.display = 'block';
+                    confirmBtn.disabled = !document.getElementById('image-file').files.length;
+                    break;
+                case 'camera':
+                    cameraGroup.style.display = 'block';
+                    startCamera();
+                    confirmBtn.disabled = true;
+                    break;
+            }
+        }
+        
+        function confirmUpload() {
+            const fileInput = document.getElementById('image-file');
+            const urlInput = document.getElementById('image-url');
+            
+            if (fileInput.files.length > 0) {
+                loadImagesFromFiles(Array.from(fileInput.files));
+            } else if (urlInput.value.trim()) {
+                loadImageFromUrl(urlInput.value.trim());
+            }
+            
+            closeModal('upload-modal');
+        }
+        
+        // Camera Functions
+        async function startCamera() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user' } 
+                });
+                document.getElementById('camera-preview').srcObject = cameraStream;
+                document.getElementById('camera-preview').play();
+            } catch (error) {
+                alert('تعذر الوصول إلى الكاميرا: ' + error.message);
+            }
+        }
+        
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+                document.getElementById('camera-preview').srcObject = null;
+            }
+        }
+        
+        function captureFromCamera() {
+            const video = document.getElementById('camera-preview');
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            tempCanvas.width = video.videoWidth;
+            tempCanvas.height = video.videoHeight;
+            tempCtx.drawImage(video, 0, 0);
+            
+            tempCanvas.toBlob(blob => {
+                const file = new File([blob], 'camera-capture.png', { type: 'image/png' });
+                loadImagesFromFiles([file]);
+                closeModal('upload-modal');
+            });
+        }
+        
+        // Image Loading Functions
+        function loadImagesFromFiles(files) {
+            files.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        if (index === 0 && !currentImage) {
+                            setupCanvas(img, file);
+                        } else {
+                            addImageElement(img, file.name);
+                        }
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        function loadImageFromUrl(url) {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            img.onload = function() {
+                if (!currentImage) {
+                    setupCanvas(img, { name: 'image-from-url.jpg', size: 0 });
+                } else {
+                    addImageElement(img, 'image-from-url');
+                }
+            };
+            img.onerror = function() {
+                alert('حدث خطأ أثناء تحميل الصورة من الرابط');
+            };
+            img.src = url;
+        }
+        
+        // Canvas Setup
+        function setupCanvas(img, fileInfo) {
+            currentImage = img;
+            
+            // Set canvas size
+            const maxWidth = 1200;
+            const maxHeight = 800;
+            let { width, height } = calculateDimensions(img.width, img.height, maxWidth, maxHeight);
+            
+            canvas.width = width;
+            canvas.height = height;
+            
+            // Draw image
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            
+            // Show canvas and hide upload area
+            uploadArea.style.display = 'none';
+            canvas.style.display = 'block';
+            
+            // Update image info
+            updateImageInfo(fileInfo);
+            
+            // Enable editor buttons
+            enableEditorButtons();
+            
+            // Save initial state
+            elements = [];
+            saveState();
+            
+            updateUI();
+        }
+        
+        function calculateDimensions(origWidth, origHeight, maxWidth, maxHeight) {
+            let width = origWidth;
+            let height = origHeight;
+            
+            if (width > maxWidth) {
+                height = (height * maxWidth) / width;
+                width = maxWidth;
+            }
+            
+            if (height > maxHeight) {
+                width = (width * maxHeight) / height;
+                height = maxHeight;
+            }
+            
+            return { width: Math.round(width), height: Math.round(height) };
+        }
+        
+        function updateImageInfo(fileInfo) {
+            document.getElementById('image-width').textContent = canvas.width;
+            document.getElementById('image-height').textContent = canvas.height;
+            document.getElementById('image-size').textContent = formatFileSize(fileInfo.size || 0);
+            document.getElementById('image-type').textContent = fileInfo.name ? fileInfo.name.split('.').pop().toUpperCase() : 'Unknown';
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        function enableEditorButtons() {
+            document.getElementById('save-btn').disabled = false;
+            document.getElementById('export-btn').disabled = false;
+            document.getElementById('reset-btn').disabled = false;
+            document.getElementById('copy-btn').disabled = false;
+        }
+        
+        // Tool Functions
+        function setActiveTool(tool) {
+            activeTool = tool;
+            
+            // Update UI
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.tool === tool) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Handle specific tool actions
+            switch (tool) {
+                case 'text':
+                    openModal('text-modal');
+                    break;
+                case 'emoji':
+                    openModal('emoji-modal');
+                    break;
+                case 'shapes':
+                    openModal('shapes-modal');
+                    break;
+                case 'rotate':
+                    rotateImage();
+                    break;
+                case 'flip':
+                    flipImage();
+                    break;
+            }
+            
+            // Update cursor
+            updateCanvasCursor();
+        }
+        
+        function updateCanvasCursor() {
+            switch (activeTool) {
+                case 'select':
+                    canvas.style.cursor = 'default';
+                    break;
+                case 'draw':
+                    canvas.style.cursor = 'crosshair';
+                    break;
+                case 'crop':
+                    canvas.style.cursor = 'crosshair';
+                    break;
+                default:
+                    canvas.style.cursor = 'default';
+            }
+        }
+        
+        // Element Functions
+        function addTextElement() {
+            const content = document.getElementById('text-content').value.trim();
+            if (!content) {
+                alert('الرجاء إدخال نص');
+                return;
+            }
+            
+            const element = {
+                type: 'text',
+                content: content,
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                font: document.getElementById('text-font').value,
+                size: parseInt(document.getElementById('text-size').value),
+                color: document.getElementById('text-color').value,
+                backgroundColor: document.getElementById('text-bg-color').value,
+                bold: document.getElementById('text-bold').classList.contains('active'),
+                italic: document.getElementById('text-italic').classList.contains('active'),
+                underline: document.getElementById('text-underline').classList.contains('active'),
+                shadow: document.getElementById('text-shadow').classList.contains('active'),
+                align: getSelectedAlignment(),
+                width: 0,
+                height: 0,
+                id: Date.now()
+            };
+            
+            // Calculate text dimensions
+            calculateTextDimensions(element);
+            
+            elements.push(element);
+            selectedElement = element;
+            
+            redrawCanvas();
+            saveState();
+            updateElementProperties();
+            closeModal('text-modal');
+        }
+        
+        function addEmojiElement(emoji) {
+            const element = {
+                type: 'emoji',
+                content: emoji,
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                size: 64,
+                width: 64,
+                height: 64,
+                id: Date.now()
+            };
+            
+            elements.push(element);
+            selectedElement = element;
+            
+            redrawCanvas();
+            saveState();
+            updateElementProperties();
+            closeModal('emoji-modal');
+        }
+        
+        function addShapeElement() {
+            const shapeType = document.querySelector('[data-shape].active')?.dataset.shape || 'rectangle';
+            
+            const element = {
+                type: 'shape',
+                shapeType: shapeType,
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                size: parseInt(document.getElementById('shape-size').value),
+                fillColor: document.getElementById('shape-fill-color').value,
+                strokeColor: document.getElementById('shape-stroke-color').value,
+                strokeWidth: parseInt(document.getElementById('shape-stroke-width').value),
+                width: parseInt(document.getElementById('shape-size').value),
+                height: parseInt(document.getElementById('shape-size').value),
+                id: Date.now()
+            };
+            
+            elements.push(element);
+            selectedElement = element;
+            
+            redrawCanvas();
+            saveState();
+            updateElementProperties();
+            closeModal('shapes-modal');
+        }
+        
+        function addImageElement(img, name) {
+            const maxSize = 300;
+            const { width, height } = calculateDimensions(img.width, img.height, maxSize, maxSize);
+            
+            const element = {
+                type: 'image',
+                image: img,
+                name: name,
+                x: canvas.width / 2 - width / 2,
+                y: canvas.height / 2 - height / 2,
+                width: width,
+                height: height,
+                rotation: 0,
+                opacity: 1,
+                id: Date.now()
+            };
+            
+            elements.push(element);
+            selectedElement = element;
+            
+            redrawCanvas();
+            saveState();
+            updateElementProperties();
+        }
+        
+        // Element Helper Functions
+        function isPointInElement(x, y, element) {
+            return x >= element.x && x <= element.x + element.width &&
+                   y >= element.y && y <= element.y + element.height;
+        }
+        
+        function calculateTextDimensions(element) {
+            ctx.save();
+            ctx.font = `${element.bold ? 'bold ' : ''}${element.italic ? 'italic ' : ''}${element.size}px ${element.font}`;
+            const metrics = ctx.measureText(element.content);
+            element.width = metrics.width + 20; // padding
+            element.height = element.size + 10; // padding
+            element.x -= element.width / 2;
+            element.y -= element.height / 2;
+            ctx.restore();
+        }
+        
+        function getSelectedAlignment() {
+            const activeAlign = document.querySelector('[data-align].active');
+            return activeAlign ? activeAlign.dataset.align : 'center';
+        }
+        
+        function deleteElement(element) {
+            const index = elements.indexOf(element);
+            if (index > -1) {
+                elements.splice(index, 1);
+                selectedElement = null;
+                redrawCanvas();
+                saveState();
+                updateElementProperties();
+            }
+        }
+        
+        function copyElement() {
+            if (selectedElement) {
+                clipboard = JSON.parse(JSON.stringify(selectedElement));
+                document.getElementById('paste-btn').disabled = false;
+            }
+        }
+        
+        function pasteElement() {
+            if (clipboard) {
+                const newElement = JSON.parse(JSON.stringify(clipboard));
+                newElement.id = Date.now();
+                newElement.x += 20;
+                newElement.y += 20;
+                elements.push(newElement);
+                selectedElement = newElement;
+                redrawCanvas();
+                saveState();
+                updateElementProperties();
+            }
+        }
+        
+        // Canvas Drawing Functions
+        function redrawCanvas() {
+            if (!currentImage) return;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Apply current adjustments and filters
+            drawImageWithEffects();
+            
+            // Draw all elements
+            elements.forEach(element => {
+                drawElement(element);
+            });
+            
+            // Highlight selected element
+            if (selectedElement) {
+                highlightElement(selectedElement);
+            }
+        }
+        
+        function drawImageWithEffects() {
+            ctx.save();
+            
+            // Apply filters
+            applyCurrentFilter();
+            
+            // Draw the main image
+            ctx.drawImage(currentImage, 0, 0, canvas.width, canvas.height);
+            
+            ctx.restore();
+        }
+        
+        function drawElement(element) {
+            ctx.save();
+            
+            switch (element.type) {
+                case 'text':
+                    drawTextElement(element);
+                    break;
+                case 'emoji':
+                    drawEmojiElement(element);
+                    break;
+                case 'shape':
+                    drawShapeElement(element);
+                    break;
+                case 'image':
+                    drawImageElement(element);
+                    break;
+            }
+            
+            ctx.restore();
+        }
+        
+        function drawTextElement(element) {
+            // Background
+            if (element.backgroundColor && element.backgroundColor !== '#ffffff') {
+                ctx.fillStyle = element.backgroundColor;
+                ctx.fillRect(element.x - 10, element.y - 5, element.width, element.height);
+            }
+            
+            // Text style
+            let fontStyle = '';
+            if (element.bold) fontStyle += 'bold ';
+            if (element.italic) fontStyle += 'italic ';
+            
+            ctx.font = `${fontStyle}${element.size}px ${element.font}`;
+            ctx.fillStyle = element.color;
+            ctx.textAlign = element.align;
+            ctx.textBaseline = 'middle';
+            
+            // Shadow
+            if (element.shadow) {
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+                ctx.shadowOffsetX = 2;
+                ctx.shadowOffsetY = 2;
+                ctx.shadowBlur = 4;
+            }
+            
+            // Draw text
+            const textX = element.align === 'center' ? element.x + element.width / 2 : 
+                         element.align === 'right' ? element.x + element.width - 10 : element.x + 10;
+            ctx.fillText(element.content, textX, element.y + element.height / 2);
+            
+            // Underline
+            if (element.underline) {
+                ctx.strokeStyle = element.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(element.x + 10, element.y + element.height - 5);
+                ctx.lineTo(element.x + element.width - 10, element.y + element.height - 5);
+                ctx.stroke();
+            }
+        }
+        
+        function drawEmojiElement(element) {
+            ctx.font = `${element.size}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(element.content, element.x + element.width / 2, element.y + element.height / 2);
+        }
+        
+        function drawShapeElement(element) {
+            ctx.translate(element.x + element.width / 2, element.y + element.height / 2);
+            
+            ctx.fillStyle = element.fillColor;
+            ctx.strokeStyle = element.strokeColor;
+            ctx.lineWidth = element.strokeWidth;
+            
+            ctx.beginPath();
+            
+            switch (element.shapeType) {
+                case 'rectangle':
+                    ctx.rect(-element.width / 2, -element.height / 2, element.width, element.height);
+                    break;
+                case 'circle':
+                    ctx.arc(0, 0, element.size / 2, 0, Math.PI * 2);
+                    break;
+                case 'triangle':
+                    ctx.moveTo(0, -element.size / 2);
+                    ctx.lineTo(-element.size / 2, element.size / 2);
+                    ctx.lineTo(element.size / 2, element.size / 2);
+                    ctx.closePath();
+                    break;
+                case 'star':
+                    drawStar(0, 0, 5, element.size / 2, element.size / 4);
+                    break;
+                case 'heart':
+                    drawHeart(0, 0, element.size / 2);
+                    break;
+            }
+            
+            ctx.fill();
+            if (element.strokeWidth > 0) {
+                ctx.stroke();
+            }
+        }
+        
+        function drawImageElement(element) {
+            ctx.globalAlpha = element.opacity;
+            ctx.translate(element.x + element.width / 2, element.y + element.height / 2);
+            ctx.rotate(element.rotation * Math.PI / 180);
+            ctx.drawImage(element.image, -element.width / 2, -element.height / 2, element.width, element.height);
+        }
+        
+        function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = Math.PI / 2 * 3;
+            let x = cx;
+            let y = cy;
+            const step = Math.PI / spikes;
+            
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+            
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+                
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+            
+            ctx.lineTo(cx, cy - outerRadius);
+        }
+        
+        function drawHeart(cx, cy, size) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + size / 4);
+            ctx.bezierCurveTo(cx, cy, cx - size / 2, cy, cx - size / 2, cy + size / 4);
+            ctx.bezierCurveTo(cx - size / 2, cy + size / 2, cx, cy + size, cx, cy + size);
+            ctx.bezierCurveTo(cx, cy + size, cx + size / 2, cy + size / 2, cx + size / 2, cy + size / 4);
+            ctx.bezierCurveTo(cx + size / 2, cy, cx, cy, cx, cy + size / 4);
+        }
+        
+        function highlightElement(element) {
+            ctx.strokeStyle = '#764ba2';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.strokeRect(element.x - 2, element.y - 2, element.width + 4, element.height + 4);
+            ctx.setLineDash([]);
+        }
+        
+        // Filter Functions
+        function setActiveFilter(filter) {
+            activeFilter = filter;
+            
+            document.querySelectorAll('.filter-option').forEach(opt => {
+                opt.classList.remove('active');
+                if (opt.dataset.filter === filter) {
+                    opt.classList.add('active');
+                }
+            });
+            
+            redrawCanvas();
+            saveState();
+        }
+        
+        function applyCurrentFilter() {
+            let filterString = '';
+            
+            // Get adjustment values
+            const brightness = parseInt(document.getElementById('brightness-slider').value);
+            const contrast = parseInt(document.getElementById('contrast-slider').value);
+            const saturation = parseInt(document.getElementById('saturation-slider').value);
+            const blur = parseInt(document.getElementById('blur-slider').value);
+            const opacity = parseInt(document.getElementById('opacity-slider').value);
+            
+            // Build filter string
+            if (brightness !== 0) {
+                filterString += `brightness(${100 + brightness}%) `;
+            }
+            if (contrast !== 0) {
+                filterString += `contrast(${100 + contrast}%) `;
+            }
+            if (saturation !== 0) {
+                filterString += `saturate(${100 + saturation}%) `;
+            }
+            if (blur > 0) {
+                filterString += `blur(${blur}px) `;
+            }
+            if (opacity !== 100) {
+                filterString += `opacity(${opacity}%) `;
+            }
+            
+            // Apply preset filters
+            switch (activeFilter) {
+                case 'vintage':
+                    filterString += 'sepia(50%) contrast(120%) brightness(110%) ';
+                    break;
+                case 'bw':
+                    filterString += 'grayscale(100%) contrast(110%) ';
+                    break;
+                case 'sepia':
+                    filterString += 'sepia(100%) ';
+                    break;
+                case 'cool':
+                    filterString += 'hue-rotate(180deg) saturate(120%) ';
+                    break;
+                case 'warm':
+                    filterString += 'hue-rotate(30deg) saturate(130%) brightness(110%) ';
+                    break;
+                case 'dramatic':
+                    filterString += 'contrast(150%) brightness(90%) saturate(80%) ';
+                    break;
+                case 'bright':
+                    filterString += 'brightness(130%) saturate(120%) ';
+                    break;
+                case 'neon':
+                    filterString += 'saturate(200%) brightness(120%) contrast(120%) hue-rotate(90deg) ';
+                    break;
+            }
+            
+            ctx.filter = filterString || 'none';
+        }
+        
+        // Adjustment Functions
+        function handleAdjustmentChange(e) {
+            if (!currentImage) return;
+            
+            const sliderId = e.target.id;
+            const value = e.target.value;
+            
+            // Update value display
+            const valueElement = document.getElementById(sliderId.replace('-slider', '-value'));
+            if (valueElement) {
+                valueElement.textContent = value;
+            }
+            
+            redrawCanvas();
+            
+            // Debounced save state
+            clearTimeout(window.adjustmentTimeout);
+            window.adjustmentTimeout = setTimeout(() => {
+                saveState();
+            }, 500);
+        }
+        
+        // Image Manipulation Functions
+        function rotateImage() {
+            if (!currentImage) return;
+            
+            // Create temporary canvas
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // Swap dimensions for 90-degree rotation
+            tempCanvas.width = canvas.height;
+            tempCanvas.height = canvas.width;
+            
+            // Rotate and draw
+            tempCtx.translate(tempCanvas.width / 2, tempCanvas.height / 2);
+            tempCtx.rotate(Math.PI / 2);
+            tempCtx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+            
+            // Update main canvas
+            canvas.width = tempCanvas.width;
+            canvas.height = tempCanvas.height;
+            ctx.drawImage(tempCanvas, 0, 0);
+            
+            // Rotate all elements
+            elements.forEach(element => {
+                const oldX = element.x;
+                const oldY = element.y;
+                element.x = canvas.width - oldY - element.height;
+                element.y = oldX;
+                
+                // Swap width and height for some elements
+                if (element.type !== 'text') {
+                    const tempWidth = element.width;
+                    element.width = element.height;
+                    element.height = tempWidth;
+                }
+            });
+            
+            redrawCanvas();
+            saveState();
+        }
+        
+        function flipImage() {
+            if (!currentImage) return;
+            
+            // Flip horizontally
+            ctx.save();
+            ctx.scale(-1, 1);
+            ctx.drawImage(canvas, -canvas.width, 0);
+            ctx.restore();
+            
+            // Flip all elements
+            elements.forEach(element => {
+                element.x = canvas.width - element.x - element.width;
+            });
+            
+            redrawCanvas();
+            saveState();
+        }
+        
+        // Element Properties Panel
+        function updateElementProperties() {
+            const propertiesPanel = document.getElementById('element-properties');
+            
+            if (!selectedElement) {
+                propertiesPanel.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">اختر عنصراً لتحرير خصائصه</p>';
+                return;
+            }
+            
+            let html = `
+                <div class="form-group">
+                    <label class="form-label">الموضع:</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="number" class="form-input" id="element-x" value="${Math.round(selectedElement.x)}" placeholder="X">
+                        <input type="number" class="form-input" id="element-y" value="${Math.round(selectedElement.y)}" placeholder="Y">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">الحجم:</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="number" class="form-input" id="element-width" value="${Math.round(selectedElement.width)}" placeholder="العرض">
+                        <input type="number" class="form-input" id="element-height" value="${Math.round(selectedElement.height)}" placeholder="الارتفاع">
+                    </div>
+                </div>
+            `;
+            
+            // Add type-specific properties
+            switch (selectedElement.type) {
+                case 'text':
+                    html += `
+                        <div class="form-group">
+                            <label class="form-label">النص:</label>
+                            <textarea class="form-textarea" id="element-text-content" rows="2">${selectedElement.content}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">حجم الخط:</label>
+                            <input type="number" class="form-input" id="element-font-size" value="${selectedElement.size}" min="8" max="200">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">لون النص:</label>
+                            <input type="color" class="form-input" id="element-text-color" value="${selectedElement.color}">
+                        </div>
+                    `;
+                    break;
+                case 'emoji':
+                    html += `
+                        <div class="form-group">
+                            <label class="form-label">الحجم:</label>
+                            <input type="range" class="slider" id="element-emoji-size" min="16" max="200" value="${selectedElement.size}">
+                        </div>
+                    `;
+                    break;
+                case 'shape':
+                    html += `
+                        <div class="form-group">
+                            <label class="form-label">لون التعبئة:</label>
+                            <input type="color" class="form-input" id="element-fill-color" value="${selectedElement.fillColor}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">لون الحدود:</label>
+                            <input type="color" class="form-input" id="element-stroke-color" value="${selectedElement.strokeColor}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">سمك الحدود:</label>
+                            <input type="number" class="form-input" id="element-stroke-width" value="${selectedElement.strokeWidth}" min="0" max="20">
+                        </div>
+                    `;
+                    break;
+                case 'image':
+                    html += `
+                        <div class="form-group">
+                            <label class="form-label">التدوير:</label>
+                            <input type="range" class="slider" id="element-rotation" min="0" max="360" value="${selectedElement.rotation || 0}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الشفافية:</label>
+                            <input type="range" class="slider" id="element-opacity" min="0" max="100" value="${(selectedElement.opacity || 1) * 100}">
+                        </div>
+                    `;
+                    break;
+            }
+            
+            html += `
+                <div class="form-group">
+                    <button class="action-btn primary-btn" style="width: 100%; margin-bottom: 10px;" onclick="duplicateElement()">
+                        <i class="fas fa-clone"></i>
+                        <span>مضاعفة العنصر</span>
+                    </button>
+                    <button class="action-btn" style="background: #ff4757; color: white; width: 100%;" onclick="deleteSelectedElement()">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>حذف العنصر</span>
+                    </button>
+                </div>
+            `;
+            
+            propertiesPanel.innerHTML = html;
+            
+            // Add event listeners for property changes
+            setupPropertyEventListeners();
+        }
+        
+        function setupPropertyEventListeners() {
+            const inputs = document.querySelectorAll('#element-properties input, #element-properties textarea');
+            inputs.forEach(input => {
+                input.addEventListener('input', updateElementFromProperties);
+            });
+        }
+        
+        function updateElementFromProperties() {
+            if (!selectedElement) return;
+            
+            // Update position
+            const xInput = document.getElementById('element-x');
+            const yInput = document.getElementById('element-y');
+            if (xInput) selectedElement.x = parseInt(xInput.value) || 0;
+            if (yInput) selectedElement.y = parseInt(yInput.value) || 0;
+            
+            // Update size
+            const widthInput = document.getElementById('element-width');
+            const heightInput = document.getElementById('element-height');
+            if (widthInput) selectedElement.width = parseInt(widthInput.value) || 1;
+            if (heightInput) selectedElement.height = parseInt(heightInput.value) || 1;
+            
+            // Update type-specific properties
+            switch (selectedElement.type) {
+                case 'text':
+                    const textContent = document.getElementById('element-text-content');
+                    const fontSize = document.getElementById('element-font-size');
+                    const textColor = document.getElementById('element-text-color');
+                    
+                    if (textContent) selectedElement.content = textContent.value;
+                    if (fontSize) selectedElement.size = parseInt(fontSize.value);
+                    if (textColor) selectedElement.color = textColor.value;
+                    break;
+                    
+                case 'emoji':
+                    const emojiSize = document.getElementById('element-emoji-size');
+                    if (emojiSize) {
+                        selectedElement.size = parseInt(emojiSize.value);
+                        selectedElement.width = selectedElement.size;
+                        selectedElement.height = selectedElement.size;
+                    }
+                    break;
+                    
+                case 'shape':
+                    const fillColor = document.getElementById('element-fill-color');
+                    const strokeColor = document.getElementById('element-stroke-color');
+                    const strokeWidth = document.getElementById('element-stroke-width');
+                    
+                    if (fillColor) selectedElement.fillColor = fillColor.value;
+                    if (strokeColor) selectedElement.strokeColor = strokeColor.value;
+                    if (strokeWidth) selectedElement.strokeWidth = parseInt(strokeWidth.value);
+                    break;
+                    
+                case 'image':
+                    const rotation = document.getElementById('element-rotation');
+                    const opacity = document.getElementById('element-opacity');
+                    
+                    if (rotation) selectedElement.rotation = parseInt(rotation.value);
+                    if (opacity) selectedElement.opacity = parseInt(opacity.value) / 100;
+                    break;
+            }
+            
+            redrawCanvas();
+            
+            // Debounced save
+            clearTimeout(window.propertyTimeout);
+            window.propertyTimeout = setTimeout(() => {
+                saveState();
+            }, 300);
+        }
+        
+        function duplicateElement() {
+            if (selectedElement) {
+                const duplicate = JSON.parse(JSON.stringify(selectedElement));
+                duplicate.id = Date.now();
+                duplicate.x += 20;
+                duplicate.y += 20;
+                elements.push(duplicate);
+                selectedElement = duplicate;
+                redrawCanvas();
+                saveState();
+                updateElementProperties();
+            }
+        }
+        
+        function deleteSelectedElement() {
+            if (selectedElement) {
+                deleteElement(selectedElement);
+            }
+        }
+        
+        // Color Functions
+        function setActiveColor(color) {
+            document.querySelectorAll('.color-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            
+            const colorOption = document.querySelector(`[data-color="${color}"]`);
+            if (colorOption) {
+                colorOption.classList.add('active');
+            }
+            
+            // Apply color to selected element
+            if (selectedElement) {
+                switch (selectedElement.type) {
+                    case 'text':
+                        selectedElement.color = color;
+                        break;
+                    case 'shape':
+                        selectedElement.fillColor = color;
+                        break;
+                }
+                redrawCanvas();
+                updateElementProperties();
+                saveState();
+            }
+        }
+        
+        // History Functions
+        function saveState() {
+            // Remove future states if we're not at the end
+            if (historyIndex < history.length - 1) {
+                history = history.slice(0, historyIndex + 1);
+            }
+            
+            // Save current state
+            const state = {
+                canvasData: canvas.toDataURL(),
+                elements: JSON.parse(JSON.stringify(elements)),
+                adjustments: {
+                    brightness: document.getElementById('brightness-slider').value,
+                    contrast: document.getElementById('contrast-slider').value,
+                    saturation: document.getElementById('saturation-slider').value,
+                    blur: document.getElementById('blur-slider').value,
+                    opacity: document.getElementById('opacity-slider').value
+                },
+                filter: activeFilter
+            };
+            
+            history.push(state);
+            historyIndex++;
+            
+            // Limit history size
+            if (history.length > 50) {
+                history.shift();
+                historyIndex--;
+            }
+            
+            updateUI();
+        }
+        
+        function undoAction() {
+            if (historyIndex <= 0) return;
+            
+            historyIndex--;
+            restoreState();
+        }
+        
+        function redoAction() {
+            if (historyIndex >= history.length - 1) return;
+            
+            historyIndex++;
+            restoreState();
+        }
+        
+        function restoreState() {
+            const state = history[historyIndex];
+            if (!state) return;
+            
+            // Restore canvas
+            const img = new Image();
+            img.onload = function() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0);
+            };
+            img.src = state.canvasData;
+            
+            // Restore elements
+            elements = JSON.parse(JSON.stringify(state.elements));
+            selectedElement = null;
+            
+            // Restore adjustments
+            if (state.adjustments) {
+                Object.keys(state.adjustments).forEach(key => {
+                    const slider = document.getElementById(key + '-slider');
+                    const value = document.getElementById(key + '-value');
+                    if (slider) slider.value = state.adjustments[key];
+                    if (value) value.textContent = state.adjustments[key];
+                });
+            }
+            
+            // Restore filter
+            if (state.filter) {
+                setActiveFilter(state.filter);
+            }
+            
+            updateUI();
+            updateElementProperties();
+        }
+        
+        function resetImage() {
+            if (!currentImage) return;
+            
+            // Reset canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(currentImage, 0, 0, canvas.width, canvas.height);
+            
+            // Reset elements
+            elements = [];
+            selectedElement = null;
+            
+            // Reset adjustments
+            document.querySelectorAll('.slider').forEach(slider => {
+                slider.value = slider.id === 'opacity-slider' ? 100 : 0;
+                const valueElement = document.getElementById(slider.id.replace('-slider', '-value'));
+                if (valueElement) {
+                    valueElement.textContent = slider.value;
+                }
+            });
+            
+            // Reset filter
+            setActiveFilter('none');
+            
+            // Reset history
+            history = [];
+            historyIndex = -1;
+            saveState();
+            
+            updateElementProperties();
+        }
+        
+        // Save Functions
+        function openSaveModal() {
+            openModal('save-modal');
+        }
+        
+        function saveImage() {
+            const format = document.getElementById('save-format').value;
+            const quality = document.getElementById('quality-slider').value / 100;
+            const fileName = document.getElementById('file-name').value || 'edited-image';
+            
+            // Create final canvas
+            const finalCanvas = document.createElement('canvas');
+            const finalCtx = finalCanvas.getContext('2d');
+            
+            finalCanvas.width = canvas.width;
+            finalCanvas.height = canvas.height;
+            
+            // Draw everything
+            finalCtx.drawImage(canvas, 0, 0);
+            
+            // Convert and download
+            let mimeType;
+            let extension;
+            
+            switch (format) {
+                case 'jpeg':
+                    mimeType = 'image/jpeg';
+                    extension = '.jpg';
+                    break;
+                case 'webp':
+                    mimeType = 'image/webp';
+                    extension = '.webp';
+                    break;
+                default:
+                    mimeType = 'image/png';
+                    extension = '.png';
+            }
+            
+            finalCanvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.download = fileName + extension;
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }, mimeType, quality);
+            
+            closeModal('save-modal');
+        }
+        
+        // UI Update Functions
+        function updateUI() {
+            const hasImage = currentImage !== null;
+            const hasHistory = history.length > 0;
+            
+            // Update button states
+            document.getElementById('save-btn').disabled = !hasImage;
+            document.getElementById('export-btn').disabled = !hasImage;
+            document.getElementById('reset-btn').disabled = !hasImage;
+            document.getElementById('undo-btn').disabled = historyIndex <= 0;
+            document.getElementById('redo-btn').disabled = historyIndex >= history.length - 1;
+            document.getElementById('copy-btn').disabled = !selectedElement;
+            document.getElementById('paste-btn').disabled = !clipboard;
+        }
+        
+        // Edit Text Element
+        function editTextElement(element) {
+            selectedElement = element;
+            
+            // Populate text modal with current values
+            document.getElementById('text-content').value = element.content;
+            document.getElementById('text-font').value = element.font;
+            document.getElementById('text-size').value = element.size;
+            document.getElementById('text-color').value = element.color;
+            document.getElementById('text-bg-color').value = element.backgroundColor || '#ffffff';
+            
+            openModal('text-modal');
+        }
+        
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initEditor);
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (currentImage) {
+                redrawCanvas();
+            }
+        });
+        
+        // Prevent context menu on canvas
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+        
+        // Handle modal clicks outside content
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+        
+        // Shape selection in shapes modal
+        document.querySelectorAll('[data-shape]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-shape]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+        
+        // Text style buttons
+        document.querySelectorAll('#text-bold, #text-italic, #text-underline, #text-shadow').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.classList.toggle('active');
+            });
+        });
+        
+        // Text alignment buttons
+        document.querySelectorAll('[data-align]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-align]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+        
+        // Save format change
+        document.getElementById('save-format').addEventListener('change', (e) => {
+            const qualityGroup = document.getElementById('quality-group');
+            qualityGroup.style.display = e.target.value === 'png' ? 'none' : 'block';
+        });
+        
+        // Quality slider
+        document.getElementById('quality-slider').addEventListener('input', (e) => {
+            document.getElementById('quality-value').textContent = e.target.value;
+        });
+        
+        // Custom color picker
+        document.getElementById('custom-color').addEventListener('change', (e) => {
+            setActiveColor(e.target.value);
+        });
+        
+        // File input change
+        document.getElementById('image-file').addEventListener('change', (e) => {
+            const confirmBtn = document.getElementById('confirm-upload');
+            confirmBtn.disabled = !e.target.files.length;
+        });
+        
+        // URL input change
+        document.getElementById('image-url').addEventListener('input', (e) => {
+            const confirmBtn = document.getElementById('confirm-upload');
+            confirmBtn.disabled = !e.target.value.trim();
+        });
+        
+        // Emoji search
+        document.getElementById('emoji-search').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const emojiItems = document.querySelectorAll('.emoji-item');
+            
+            emojiItems.forEach(item => {
+                const emoji = item.textContent;
+                // Simple emoji search - you could enhance this with emoji names/keywords
+                item.style.display = searchTerm === '' || emoji.includes(searchTerm) ? 'block' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
